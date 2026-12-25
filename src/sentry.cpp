@@ -7,9 +7,8 @@
 
 #include "io/camera.hpp"
 #include "io/cboard.hpp"
-#include "io/ros2/publish2nav.hpp"
-#include "io/ros2/ros2.hpp"
-#include "io/usbcamera/usbcamera.hpp"
+//#include "io/ros2/publish2nav.hpp"
+//#include "io/ros2/ros2.hpp"
 #include "tasks/auto_aim/aimer.hpp"
 #include "tasks/auto_aim/shooter.hpp"
 #include "tasks/auto_aim/solver.hpp"
@@ -42,12 +41,12 @@ int main(int argc, char * argv[])
   auto config_path = cli.get<std::string>(0);
   auto plotter = tools::Plotter::from_config(config_path);
 
-  io::ROS2 ros2;
+  //io::ROS2 ros2;
   io::CBoard cboard(config_path);
   io::Camera camera(config_path);
   io::Camera back_camera("configs/camera.yaml");
-  io::USBCamera usbcam1("video0", config_path);
-  io::USBCamera usbcam2("video2", config_path);
+  io::Camera usbcam1(config_path, "usb_left");
+  io::Camera usbcam2(config_path, "usb_right");
 
   auto_aim::YOLO yolo(config_path, false);
   auto_aim::Solver solver(config_path);
@@ -74,7 +73,7 @@ int main(int argc, char * argv[])
 
     auto armors = yolo.detect(img);
 
-    decider.get_invincible_armor(ros2.subscribe_enemy_status());
+    //decider.get_invincible_armor(ros2.subscribe_enemy_status());
 
     decider.armor_filter(armors);
 
@@ -98,9 +97,9 @@ int main(int argc, char * argv[])
     cboard.send(command);
 
     /// ROS2通信
-    Eigen::Vector4d target_info = decider.get_target_info(armors, targets);
+    //Eigen::Vector4d target_info = decider.get_target_info(armors, targets);
 
-    ros2.publish(target_info);
+    //ros2.publish(target_info);
   }
   return 0;
 }
